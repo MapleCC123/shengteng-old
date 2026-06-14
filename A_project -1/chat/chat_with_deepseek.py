@@ -262,7 +262,7 @@ recognizer = KaldiRecognizer(model, 16000)
 
 # 初始化OpenAI客户端
 client = OpenAI(
-    api_key="sk-eda332c5a8684abab844209b85c1aca9",  # 直接使用用户提供的API密钥
+    api_key="",  # 直接使用用户提供的API密钥
     base_url="https://api.deepseek.com"  # DeepSeek API基础URL
 )
 
