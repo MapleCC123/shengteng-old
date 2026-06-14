@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.group8.elderlycompanions.mapper.CallRecordMapper">
+    <insert id="insert" parameterType="com.group8.elderlycompanions.entity.CallRecord">
+        INSERT INTO tb_call_record (caller_id, callee_id, start_time, end_time, duration, recording, create_time, update_time)
+        VALUES (#{callerId}, #{calleeId}, #{startTime}, #{endTime}, #{duration}, #{recording}, #{createTime}, #{updateTime})
+    </insert>
+
+    <select id="selectById" parameterType="java.lang.Integer" resultType="com.group8.elderlycompanions.entity.CallRecord">
+        SELECT * FROM tb_call_record WHERE id = #{id}
+    </select>
+
+    <update id="updateById" parameterType="com.group8.elderlycompanions.entity.CallRecord">
+        UPDATE tb_call_record
+        SET caller_id = #{callerId}, callee_id = #{calleeId}, start_time = #{startTime}, end_time = #{endTime}, 
+            duration = #{duration}, recording = #{recording}, update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Integer">
+        DELETE FROM tb_call_record WHERE id = #{id}
+    </delete>
+
+    <select id="selectAll" resultType="com.group8.elderlycompanions.entity.CallRecord">
+        SELECT * FROM tb_call_record
+    </select>
+
+    <select id="selectByCallerId" parameterType="java.lang.Integer" resultType="com.group8.elderlycompanions.entity.CallRecord">
+        SELECT * FROM tb_call_record WHERE caller_id = #{callerId}
+    </select>
+
+    <select id="selectByCalleeId" parameterType="java.lang.Integer" resultType="com.group8.elderlycompanions.entity.CallRecord">
+        SELECT * FROM tb_call_record WHERE callee_id = #{calleeId}
+    </select>
+</mapper>

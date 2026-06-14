@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.group8.elderlycompanions.mapper.EnviromentMapper">
+    <insert id="insert" parameterType="com.group8.elderlycompanions.entity.Enviroment">
+        INSERT INTO tb_enviroment (user_id, details, record_time, create_time, update_time)
+        VALUES (#{userId}, #{details}, #{recordTime}, #{createTime}, #{updateTime})
+    </insert>
+
+    <select id="selectById" parameterType="java.lang.Integer" resultType="com.group8.elderlycompanions.entity.Enviroment">
+        SELECT * FROM tb_enviroment WHERE id = #{id}
+    </select>
+
+    <update id="updateById" parameterType="com.group8.elderlycompanions.entity.Enviroment">
+        UPDATE tb_enviroment
+        SET user_id = #{userId}, details = #{details}, record_time = #{recordTime}, update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Integer">
+        DELETE FROM tb_enviroment WHERE id = #{id}
+    </delete>
+
+    <select id="selectAll" resultType="com.group8.elderlycompanions.entity.Enviroment">
+        SELECT * FROM tb_enviroment
+    </select>
+
+    <select id="selectByUserId" parameterType="java.lang.Integer" resultType="com.group8.elderlycompanions.entity.Enviroment">
+        SELECT * FROM tb_enviroment WHERE user_id = #{userId}
+    </select>
+</mapper>

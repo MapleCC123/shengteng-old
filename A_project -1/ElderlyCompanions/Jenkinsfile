@@ -1,0 +1,205 @@
+pipeline {
+  agent any
+  environment {
+    // 后端镜像名
+    IMAGE_NAME = "elderlycompanions:latest"
+
+    // Docker 网络（用于 Nginx 通过容器名访问后端）
+    DOCKER_NET = "elderly_net"
+
+    // 前端代码会检出到该目录
+    FRONTEND_DIR = "vue-admin"
+    FRONTEND_REPO = "git@********.com:********/vue-admin.git"
+    FRONTEND_BRANCH = "master"
+
+    // 宿主机上给 Nginx 挂载的静态文件目录
+    FRONTEND_DIST_HOST = "/opt/frontend/dist"
+
+    // 宿主机上的 Nginx 配置文件路径
+    NGINX_CONF_HOST = "/opt/nginx/default.conf"
+  }
+
+  options {
+    skipDefaultCheckout(true)
+    timestamps()
+    buildDiscarder(logRotator(numToKeepStr: '30'))
+  }
+
+  stages {
+    stage('Checkout') {
+      steps {
+        // 避免上一次构建残留导致 .git 异常
+        deleteDir()
+
+        // 确保不用手动确认 gitee.com 的 host key
+        sh '''
+          mkdir -p ~/.ssh
+          touch ~/.ssh/known_hosts
+          ssh-keygen -F gitee.com || ssh-keyscan -t rsa,ecdsa,ed25519 gitee.com >> ~/.ssh/known_hosts
+        '''
+
+        // 使用 Job 的 SCM 配置检出（与获取 Jenkinsfile 的仓库配置一致）
+        checkout scm
+      }
+    }
+
+    stage('Checkout Frontend Repo') {
+      steps {
+        dir("${FRONTEND_DIR}") {
+          // 确保目录干净
+          deleteDir()
+          checkout([
+            $class: 'GitSCM',
+            branches: [[name: "*/${FRONTEND_BRANCH}"]],
+            doGenerateSubmoduleConfigurations: false,
+            extensions: [],
+            userRemoteConfigs: [[url: "${FRONTEND_REPO}", credentialsId: 'gitee-ssh']]
+          ])
+        }
+      }
+    }
+
+    stage('Maven Build & Test') {
+      steps {
+        // 使用 Maven Docker 镜像进行构建，避免 Jenkins 容器内没有 mvn 的问题
+        script {
+          // Jenkins 容器通常以 /data/jenkins_home 绑定到 /var/jenkins_home
+          // Docker daemon 在宿主机上，因此需要使用“宿主机路径”进行 volume mount
+          def hostWorkspace = (env.WORKSPACE ?: '').replace('/var/jenkins_home', '/data/jenkins_home')
+          if (!hostWorkspace?.trim()) {
+            error("WORKSPACE 为空，无法定位代码目录")
+          }
+
+          sh """
+            docker run --rm \
+              -v "/data/jenkins_home/.m2:/root/.m2" \
+              -v "${hostWorkspace}:/workspace" \
+              -w /workspace \
+              maven:3.9-eclipse-temurin-17 \
+              mvn -B clean package
+          """
+        }
+      }
+    }
+
+    stage('Build Docker Image') {
+      steps {
+        sh """
+          docker build -t ${IMAGE_NAME} .
+        """
+      }
+    }
+
+    stage('Deploy on ECS') {
+      steps {
+        sh """
+          docker network create ${DOCKER_NET} >/dev/null 2>&1 || true
+
+          docker stop elderly_app || true
+          docker rm elderly_app || true
+          docker run -d --name elderly_app \
+            --network ${DOCKER_NET} \
+            -p 8080:8080 \
+            --restart unless-stopped \
+            ${IMAGE_NAME}
+        """
+      }
+    }
+
+    stage('Build Frontend (Vue)') {
+      steps {
+        script {
+          def hostWorkspace = (env.WORKSPACE ?: '').replace('/var/jenkins_home', '/data/jenkins_home')
+          if (!hostWorkspace?.trim()) {
+            error("WORKSPACE 为空，无法定位代码目录")
+          }
+
+          sh """
+            test -f "${FRONTEND_DIR}/package.json"
+
+            docker run --rm \
+              -v "/data/jenkins_home/.npm:/root/.npm" \
+              -v "${hostWorkspace}:/workspace" \
+              -w "/workspace/${FRONTEND_DIR}" \
+              node:22-bookworm-slim \
+              bash -lc "npm ci && npm run build"
+          """
+        }
+      }
+    }
+
+    stage('Deploy Frontend to Nginx') {
+      steps {
+        script {
+          def hostWorkspace = (env.WORKSPACE ?: '').replace('/var/jenkins_home', '/data/jenkins_home')
+          if (!hostWorkspace?.trim()) {
+            error("WORKSPACE 为空，无法定位代码目录")
+          }
+
+          withEnv(["HOST_WORKSPACE=${hostWorkspace}"]) {
+            sh '''
+              set -e
+              docker network create "$DOCKER_NET" >/dev/null 2>&1 || true
+
+              # 1) 写入/更新 Nginx 配置（容器内用后端容器名访问：elderly_app:8080）
+              docker run --rm \
+                -v "/opt/nginx:/opt/nginx" \
+                alpine:3.20 \
+                sh -lc 'cat > /opt/nginx/default.conf <<'"'"'EOF'"'"'
+server {
+  listen 80;
+  server_name _;
+
+  root /usr/share/nginx/html;
+  index index.html;
+
+  location / {
+    try_files $uri $uri/ /index.html;
+  }
+
+  location /api/ {
+    proxy_pass http://elderly_app:8080/;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+  }
+}
+EOF'
+
+              # 2) 发布 dist 到宿主机目录（Nginx 只读挂载）
+              docker run --rm \
+                -v "$HOST_WORKSPACE/$FRONTEND_DIR/dist:/src:ro" \
+                -v "$FRONTEND_DIST_HOST:/dest" \
+                alpine:3.20 \
+                sh -lc "mkdir -p /dest && rm -rf /dest/* && cp -r /src/* /dest/"
+
+              # 3) 重建 Nginx 容器，加入同一网络，保证能解析 elderly_app
+              docker rm -f web >/dev/null 2>&1 || true
+              docker run -d --name web \
+                --network "$DOCKER_NET" \
+                -p 80:80 \
+                -v "$FRONTEND_DIST_HOST:/usr/share/nginx/html:ro" \
+                -v "$NGINX_CONF_HOST:/etc/nginx/conf.d/default.conf:ro" \
+                --restart unless-stopped \
+                nginx:alpine
+            '''
+          }
+        }
+      }
+    }
+
+    stage('Cleanup') {
+      steps {
+        deleteDir()
+      }
+    }
+  }
+
+  post {
+    success {
+      echo "部署成功：前端 http://********/ ，后端 http://********:8080 （建议后端端口后续仅内网访问）"
+    }
+    failure {
+      echo "流水线失败，请查看各 stage 日志"
+    }
+  }
+}

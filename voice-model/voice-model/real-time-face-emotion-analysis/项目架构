@@ -1,0 +1,90 @@
+real-time-face-emotion-analysis/
+├── emotion_app/
+│   ├── app.py                  # 程序入口（Qt 初始化、编码修复）
+│   ├── config.yaml             # 全局配置（模型路径/摄像头参数等）
+│   ├── app.log                  # 日志文件
+│   │
+│   ├── core/                   # Controller 层（业务调度）
+│   │   ├── __init__.py
+│   │   └── app_controller.py   # 摄像头 → 人脸 → 情绪 → UI
+│   │                            # 使用 ViT 模型
+│   │
+│   ├── ui/                     # View 层（只负责显示）
+│   │   ├── __init__.py
+│   │   ├── main_window.py
+│   │   ├── camera_panel.py     # 显示帧（不做推理）
+│   │   ├── control_panel.py
+│   │   └── status_bar.py
+│   │
+│   ├── vision/                 # Model 层（纯算法）
+│   │   ├── __init__.py
+│   │   │
+│   │   ├── camera/
+│   │   │   ├── __init__.py
+│   │   │   └── camera.py       # 摄像头读取（逐帧）
+│   │   │
+│   │   ├── face/
+│   │   │   ├── __init__.py
+│   │   │   ├── detector.py     # Haar Cascade 人脸检测
+│   │   │   │                              # 工程级优化：眼睛二次验证
+│   │   │   │                              # 检测参数：scaleFactor=1.2, minNeighbors=3
+│   │   │   │                              # 眼睛验证
+│   │   │   │                              # 几何硬约束：长宽比 0.7-1.2
+│   │   │   │
+│   │   │   ├── tracker.py      # CSRT 人脸跟踪
+│   │   │   │                              # 置信度评分系统
+│   │   │   │                              # 动态 IoU 阈值（基于眼睛检测）
+│   │   │   │                              # 联合判定：lost>10 AND score<-3
+│   │   │   │
+│   │   │   └── pipeline.py     # 检测-跟踪统一管线
+│   │   │                              # 检测频率：每 3 帧
+│   │   │                              # 冷启动确认：连续 3 次检测
+│   │   │                              # 定期再验证：每 10 帧
+│   │   │
+│   │   ├── emotion/
+│   │   │   ├── __init__.py
+│   │   │   ├── vit_emotion_predictor.py  # ViT 模型预测器
+│   │   │   │                              # 基于 Transformers
+│   │   │   │                              # 完全离线、本地推理
+│   │   │   │                              # 不依赖 ModelScope/datasets
+│   │   │   │
+│   │   │   ├── labels.py       # 情绪标签（中/英）
+│   │   │   └── label_smoother.py   # 情绪时间稳定化（字符串）
+│   │   │
+│   │   └── draw/
+│   │       ├── __init__.py
+│   │       └── overlay.py      # 中文绘制（PIL）
+│   │
+│   └── models/                 # 推理用模型（微调后的 ViT 模型）
+│       └── vit_finetuned.pth    # 微调后的 ViT 模型权重
+│
+├── facial_emotions_detection/   # ViT 预训练模型目录（必需）
+│   ├── config.json            # 模型配置
+│   ├── model.safetensors     # ViT 预训练模型权重
+│   ├── preprocessor_config.json  # 预处理配置
+│   └── configuration.json    # 模型架构配置
+│
+├── training/                   # 训练相关
+│   ├── __init__.py
+│   ├── dataset_loader.py        # 数据读取 + Dataset 封装
+│   ├── train_vit.py             # ViT 微调训练脚本
+│   │                              # CPU 优化：冻结 Backbone、减小 batch_size
+│   ├── eval_vit.py              # ViT 模型评估脚本
+│   │                              # 生成详细评估报告和可视化
+│   ├── plot_roc_curve.py       # ROC 曲线绘制脚本
+│   └── outputs/                 # 训练输出目录
+│       ├── vit_finetuned.pth    # 微调后的模型权重
+│       ├── evaluation_report_cn.txt  # 详细的中文评估报告
+│       ├── metrics_summary.json     # JSON 格式的指标摘要
+│       ├── confusion_matrix_norm.png # 归一化混淆矩阵图
+│       └── roc_curve.png        # ROC 曲线图
+│
+├── data/
+│   ├── train/                  # FER2013 训练集
+│   │   ├── 0/ 1/ 2/ 3/ 4/ 5/ 6/  # 7个情绪类别
+│   └── val/                   # FER2013 验证集
+│       └── 0/ 1/ 2/ 3/ 4/ 5/ 6/  # 7个情绪类别
+│
+├── requirements.txt             # 项目依赖包
+├── README.md                  # 项目说明文档
+└── app.log                      # 应用运行日志

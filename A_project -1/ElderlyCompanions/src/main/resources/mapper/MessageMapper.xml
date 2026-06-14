@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.group8.elderlycompanions.mapper.MessageMapper">
+    <insert id="insert" parameterType="com.group8.elderlycompanions.entity.Message">
+        INSERT INTO tb_message (user_id, content, exec_time, type, status, create_time, update_time)
+        VALUES (#{userId}, #{content}, #{execTime}, #{type}, #{status}, #{createTime}, #{updateTime})
+    </insert>
+
+    <select id="selectById" parameterType="java.lang.Integer" resultType="com.group8.elderlycompanions.entity.Message">
+        SELECT * FROM tb_message WHERE id = #{id}
+    </select>
+
+    <update id="updateById" parameterType="com.group8.elderlycompanions.entity.Message">
+        UPDATE tb_message
+        SET user_id = #{userId}, content = #{content}, exec_time = #{execTime}, 
+            type = #{type}, status = #{status}, update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Integer">
+        DELETE FROM tb_message WHERE id = #{id}
+    </delete>
+
+    <select id="selectAll" resultType="com.group8.elderlycompanions.entity.Message">
+        SELECT * FROM tb_message
+    </select>
+
+    <select id="selectByUserId" parameterType="java.lang.Integer" resultType="com.group8.elderlycompanions.entity.Message">
+        SELECT * FROM tb_message WHERE user_id = #{userId}
+    </select>
+
+    <select id="selectByType" parameterType="java.lang.Integer" resultType="com.group8.elderlycompanions.entity.Message">
+        SELECT * FROM tb_message WHERE type = #{type}
+    </select>
+
+    <select id="selectByStatus" parameterType="java.lang.Integer" resultType="com.group8.elderlycompanions.entity.Message">
+        SELECT * FROM tb_message WHERE status = #{status}
+    </select>
+</mapper>

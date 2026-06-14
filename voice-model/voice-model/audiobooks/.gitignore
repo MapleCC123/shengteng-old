@@ -1,0 +1,10 @@
+# 缓存文件
+cache/*.json
+cache/*.tmp
+
+# 用户添加的书籍（可选，根据需要调整）
+# books/*.txt
+
+# 临时文件
+*.tmp
+*.bak

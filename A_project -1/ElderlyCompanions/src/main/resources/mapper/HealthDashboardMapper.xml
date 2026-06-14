@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.group8.elderlycompanions.mapper.HealthDashboardMapper">
+    <insert id="insert" parameterType="com.group8.elderlycompanions.entity.HealthDashboard">
+        INSERT INTO tb_health_dashboard (
+            user_id, user_name, age, gender, record_date, record_time, 
+            heart_rate, systolic_bp, diastolic_bp, blood_sugar, body_temperature, 
+            oxygen_saturation, respiration_rate, sleep_duration, sleep_quality, activity_level, 
+            is_heart_rate_abnormal, is_blood_pressure_abnormal, is_blood_sugar_abnormal, 
+            is_temperature_abnormal, is_oxygen_abnormal, abnormal_count, 
+            total_medicine_count, taken_medicine_count, medicine_adherence, is_medicine_abnormal, 
+            health_score, health_status, risk_level, 
+            device_id, is_online, create_time, update_time
+        ) VALUES (
+            #{userId}, #{userName}, #{age}, #{gender}, #{recordDate}, #{recordTime}, 
+            #{heartRate}, #{systolicBp}, #{diastolicBp}, #{bloodSugar}, #{bodyTemperature}, 
+            #{oxygenSaturation}, #{respirationRate}, #{sleepDuration}, #{sleepQuality}, #{activityLevel}, 
+            #{isHeartRateAbnormal}, #{isBloodPressureAbnormal}, #{isBloodSugarAbnormal}, 
+            #{isTemperatureAbnormal}, #{isOxygenAbnormal}, #{abnormalCount}, 
+            #{totalMedicineCount}, #{takenMedicineCount}, #{medicineAdherence}, #{isMedicineAbnormal}, 
+            #{healthScore}, #{healthStatus}, #{riskLevel}, 
+            #{deviceId}, #{isOnline}, #{createTime}, #{updateTime}
+        )
+    </insert>
+
+    <select id="selectById" parameterType="java.lang.Long" resultMap="HealthDashboardResultMap">
+        SELECT * FROM tb_health_dashboard WHERE id = #{id}
+    </select>
+
+    <update id="updateById" parameterType="com.group8.elderlycompanions.entity.HealthDashboard">
+        UPDATE tb_health_dashboard
+        SET 
+            user_id = #{userId}, 
+            user_name = #{userName}, 
+            age = #{age}, 
+            gender = #{gender}, 
+            record_date = #{recordDate}, 
+            record_time = #{recordTime}, 
+            heart_rate = #{heartRate}, 
+            systolic_bp = #{systolicBp}, 
+            diastolic_bp = #{diastolicBp}, 
+            blood_sugar = #{bloodSugar}, 
+            body_temperature = #{bodyTemperature}, 
+            oxygen_saturation = #{oxygenSaturation}, 
+            respiration_rate = #{respirationRate}, 
+            sleep_duration = #{sleepDuration}, 
+            sleep_quality = #{sleepQuality}, 
+            activity_level = #{activityLevel}, 
+            is_heart_rate_abnormal = #{isHeartRateAbnormal}, 
+            is_blood_pressure_abnormal = #{isBloodPressureAbnormal}, 
+            is_blood_sugar_abnormal = #{isBloodSugarAbnormal}, 
+            is_temperature_abnormal = #{isTemperatureAbnormal}, 
+            is_oxygen_abnormal = #{isOxygenAbnormal}, 
+            abnormal_count = #{abnormalCount}, 
+            total_medicine_count = #{totalMedicineCount}, 
+            taken_medicine_count = #{takenMedicineCount}, 
+            medicine_adherence = #{medicineAdherence}, 
+            is_medicine_abnormal = #{isMedicineAbnormal}, 
+            health_score = #{healthScore}, 
+            health_status = #{healthStatus}, 
+            risk_level = #{riskLevel}, 
+            device_id = #{deviceId}, 
+            is_online = #{isOnline}, 
+            update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM tb_health_dashboard WHERE id = #{id}
+    </delete>
+
+    <!-- 定义结果映射 -->
+    <resultMap id="HealthDashboardResultMap" type="com.group8.elderlycompanions.entity.HealthDashboard">
+        <id property="id" column="id" />
+        <result property="userId" column="user_id" />
+        <result property="userName" column="user_name" />
+        <result property="age" column="age" />
+        <result property="gender" column="gender" />
+        <result property="recordDate" column="record_date" />
+        <result property="recordTime" column="record_time" />
+        <result property="heartRate" column="heart_rate" />
+        <result property="systolicBp" column="systolic_bp" />
+        <result property="diastolicBp" column="diastolic_bp" />
+        <result property="bloodSugar" column="blood_sugar" />
+        <result property="bodyTemperature" column="body_temperature" />
+        <result property="oxygenSaturation" column="oxygen_saturation" />
+        <result property="respirationRate" column="respiration_rate" />
+        <result property="sleepDuration" column="sleep_duration" />
+        <result property="sleepQuality" column="sleep_quality" />
+        <result property="activityLevel" column="activity_level" />
+        <result property="isHeartRateAbnormal" column="is_heart_rate_abnormal" />
+        <result property="isBloodPressureAbnormal" column="is_blood_pressure_abnormal" />
+        <result property="isBloodSugarAbnormal" column="is_blood_sugar_abnormal" />
+        <result property="isTemperatureAbnormal" column="is_temperature_abnormal" />
+        <result property="isOxygenAbnormal" column="is_oxygen_abnormal" />
+        <result property="abnormalCount" column="abnormal_count" />
+        <result property="totalMedicineCount" column="total_medicine_count" />
+        <result property="takenMedicineCount" column="taken_medicine_count" />
+        <result property="medicineAdherence" column="medicine_adherence" />
+        <result property="isMedicineAbnormal" column="is_medicine_abnormal" />
+        <result property="healthScore" column="health_score" />
+        <result property="healthStatus" column="health_status" />
+        <result property="riskLevel" column="risk_level" />
+        <result property="deviceId" column="device_id" />
+        <result property="isOnline" column="is_online" />
+        <result property="createTime" column="create_time" />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+    
+    <select id="selectAll" resultMap="HealthDashboardResultMap">
+        SELECT * FROM tb_health_dashboard
+    </select>
+
+    <select id="selectByUserId" parameterType="java.lang.Long" resultMap="HealthDashboardResultMap">
+        SELECT * FROM tb_health_dashboard WHERE user_id = #{userId}
+    </select>
+
+    <select id="selectByRecordDate" parameterType="java.time.LocalDate" resultMap="HealthDashboardResultMap">
+        SELECT * FROM tb_health_dashboard WHERE record_date = #{recordDate}
+    </select>
+
+    <select id="selectByHealthStatus" parameterType="java.lang.String" resultMap="HealthDashboardResultMap">
+        SELECT * FROM tb_health_dashboard WHERE health_status = #{healthStatus}
+    </select>
+
+    <select id="selectByRiskLevel" parameterType="java.lang.String" resultMap="HealthDashboardResultMap">
+        SELECT * FROM tb_health_dashboard WHERE risk_level = #{riskLevel}
+    </select>
+
+    <select id="selectByUserIdAndRecordDate" resultMap="HealthDashboardResultMap">
+        SELECT * FROM tb_health_dashboard WHERE user_id = #{userId} AND record_date = #{recordDate}
+    </select>
+</mapper>

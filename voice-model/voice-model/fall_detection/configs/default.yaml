@@ -1,0 +1,7 @@
+# 精简配置文件 - 仅保留运行必要的配置
+
+# 模型配置
+model:
+  path: models/fall_classifier_deep.pth
+  threshold: 0.65
+  device: auto  # auto, cpu, cuda

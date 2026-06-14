@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.group8.elderlycompanions.mapper.ContactsMapper">
+    <insert id="insert" parameterType="com.group8.elderlycompanions.entity.Contacts">
+        INSERT INTO tb_contacts (user_id, name, phone, relationship, is_primary, create_time, update_time)
+        VALUES (#{userId}, #{name}, #{phone}, #{relationship}, #{isPrimary}, #{createTime}, #{updateTime})
+    </insert>
+
+    <select id="selectById" parameterType="java.lang.Integer" resultType="com.group8.elderlycompanions.entity.Contacts">
+        SELECT * FROM tb_contacts WHERE id = #{id}
+    </select>
+
+    <update id="updateById" parameterType="com.group8.elderlycompanions.entity.Contacts">
+        UPDATE tb_contacts
+        SET user_id = #{userId}, name = #{name}, phone = #{phone}, relationship = #{relationship}, 
+            is_primary = #{isPrimary}, update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Integer">
+        DELETE FROM tb_contacts WHERE id = #{id}
+    </delete>
+
+    <select id="selectAll" resultType="com.group8.elderlycompanions.entity.Contacts">
+        SELECT * FROM tb_contacts
+    </select>
+
+    <select id="selectByUserId" parameterType="java.lang.Integer" resultType="com.group8.elderlycompanions.entity.Contacts">
+        SELECT * FROM tb_contacts WHERE user_id = #{userId}
+    </select>
+
+    <select id="selectPrimaryByUserId" parameterType="java.lang.Integer" resultType="com.group8.elderlycompanions.entity.Contacts">
+        SELECT * FROM tb_contacts WHERE user_id = #{userId} AND is_primary = 1
+    </select>
+</mapper>

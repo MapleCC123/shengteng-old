@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.group8.elderlycompanions.mapper.UseMedicineMapper">
+    <!-- 定义结果映射 -->
+    <resultMap id="UseMedicineResultMap" type="com.group8.elderlycompanions.entity.UseMedicine">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="medicine" column="medicine"/>
+        <result property="amount" column="amount"/>
+        <result property="unit" column="unit"/>
+        <result property="remindTime" column="remind_time" jdbcType="TIME" typeHandler="com.group8.elderlycompanions.config.LocalTimeTypeHandler"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.group8.elderlycompanions.entity.UseMedicine">
+        INSERT INTO tb_use_medicine (user_id, medicine, amount, unit, remind_time, create_time, update_time)
+        VALUES (#{userId}, #{medicine}, #{amount}, #{unit}, #{remindTime, jdbcType=TIME, typeHandler=com.group8.elderlycompanions.config.LocalTimeTypeHandler}, #{createTime}, #{updateTime})
+    </insert>
+
+    <select id="selectById" parameterType="java.lang.Long" resultMap="UseMedicineResultMap">
+        SELECT * FROM tb_use_medicine WHERE id = #{id}
+    </select>
+
+    <update id="updateById" parameterType="com.group8.elderlycompanions.entity.UseMedicine">
+        UPDATE tb_use_medicine
+        SET user_id = #{userId}, medicine = #{medicine}, amount = #{amount}, unit = #{unit}, 
+            remind_time = #{remindTime, jdbcType=TIME, typeHandler=com.group8.elderlycompanions.config.LocalTimeTypeHandler}, update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM tb_use_medicine WHERE id = #{id}
+    </delete>
+
+    <select id="selectAll" resultMap="UseMedicineResultMap">
+        SELECT * FROM tb_use_medicine
+    </select>
+
+    <select id="selectByUserId" parameterType="java.lang.Long" resultMap="UseMedicineResultMap">
+        SELECT * FROM tb_use_medicine WHERE user_id = #{userId}
+    </select>
+
+    <select id="selectEnabled" resultMap="UseMedicineResultMap">
+        SELECT * FROM tb_use_medicine
+    </select>
+</mapper>

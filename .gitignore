@@ -1,0 +1,58 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+.claude/
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.venv/
+venv/
+env/
+
+# Node / frontend
+node_modules/
+dist/
+build/
+.output/
+.nuxt/
+.vite/
+coverage/
+target/
+
+# UniApp / WeChat build output
+unpackage/
+.hbuilderx/
+
+# Logs / temp
+*.log
+*.tmp
+tmp/
+temp/
+
+# Archives
+*.zip
+*.rar
+*.7z
+
+# Local config
+.env
+.env.*
+
+# Heavy model/binary artifacts that exceed GitHub file limits
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors

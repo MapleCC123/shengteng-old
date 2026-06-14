@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.group8.elderlycompanions.mapper.IpAccessMapper">
+    <insert id="insert" parameterType="com.group8.elderlycompanions.entity.IpAccess">
+        INSERT INTO tb_ip_access (ip, type, expire_time, create_time, update_time)
+        VALUES (#{ip}, #{type}, #{expireTime}, #{createTime}, #{updateTime})
+    </insert>
+
+    <select id="selectById" parameterType="java.lang.Integer" resultType="com.group8.elderlycompanions.entity.IpAccess">
+        SELECT * FROM tb_ip_access WHERE id = #{id}
+    </select>
+
+    <update id="updateById" parameterType="com.group8.elderlycompanions.entity.IpAccess">
+        UPDATE tb_ip_access
+        SET ip = #{ip}, type = #{type}, expire_time = #{expireTime}, update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Integer">
+        DELETE FROM tb_ip_access WHERE id = #{id}
+    </delete>
+
+    <select id="selectAll" resultType="com.group8.elderlycompanions.entity.IpAccess">
+        SELECT * FROM tb_ip_access
+    </select>
+
+    <select id="selectByType" parameterType="java.lang.Integer" resultType="com.group8.elderlycompanions.entity.IpAccess">
+        SELECT * FROM tb_ip_access WHERE type = #{type}
+    </select>
+
+    <select id="selectByIp" parameterType="java.lang.String" resultType="com.group8.elderlycompanions.entity.IpAccess">
+        SELECT * FROM tb_ip_access WHERE ip = #{ip}
+    </select>
+</mapper>

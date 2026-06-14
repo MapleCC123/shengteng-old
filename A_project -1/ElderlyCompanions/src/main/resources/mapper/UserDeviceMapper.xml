@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.group8.elderlycompanions.mapper.UserDeviceMapper">
+    <!-- 插入用户设备绑定关系 -->
+    <insert id="insert" parameterType="com.group8.elderlycompanions.entity.UserDevice">
+        INSERT INTO tb_user_device (user_id, device_id, create_time)
+        VALUES (#{userId}, #{deviceId}, #{createTime})
+    </insert>
+    
+    <!-- 根据用户ID和设备ID查询绑定关系 -->
+    <select id="selectByUserIdAndDeviceId" parameterType="com.group8.elderlycompanions.entity.UserDevice" resultType="com.group8.elderlycompanions.entity.UserDevice">
+        SELECT user_id as userId, device_id as deviceId, create_time as createTime
+        FROM tb_user_device
+        WHERE user_id = #{userId} AND device_id = #{deviceId}
+    </select>
+    
+    <!-- 根据用户ID查询绑定的所有设备 -->
+    <select id="selectByUserId" parameterType="java.lang.Integer" resultType="com.group8.elderlycompanions.entity.UserDevice">
+        SELECT user_id as userId, device_id as deviceId, create_time as createTime
+        FROM tb_user_device
+        WHERE user_id = #{userId}
+    </select>
+    
+    <!-- 根据设备ID查询绑定的所有用户 -->
+    <select id="selectByDeviceId" parameterType="java.lang.Integer" resultType="com.group8.elderlycompanions.entity.UserDevice">
+        SELECT user_id as userId, device_id as deviceId, create_time as createTime
+        FROM tb_user_device
+        WHERE device_id = #{deviceId}
+    </select>
+    
+    <!-- 删除用户设备绑定关系 -->
+    <delete id="deleteByUserIdAndDeviceId" parameterType="com.group8.elderlycompanions.entity.UserDevice">
+        DELETE FROM tb_user_device
+        WHERE user_id = #{userId} AND device_id = #{deviceId}
+    </delete>
+    
+    <!-- 根据用户ID删除所有绑定关系 -->
+    <delete id="deleteByUserId" parameterType="java.lang.Integer">
+        DELETE FROM tb_user_device
+        WHERE user_id = #{userId}
+    </delete>
+    
+    <!-- 根据设备ID删除所有绑定关系 -->
+    <delete id="deleteByDeviceId" parameterType="java.lang.Integer">
+        DELETE FROM tb_user_device
+        WHERE device_id = #{deviceId}
+    </delete>
+</mapper>

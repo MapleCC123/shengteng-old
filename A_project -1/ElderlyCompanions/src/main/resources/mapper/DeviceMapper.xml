@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.group8.elderlycompanions.mapper.DeviceMapper">
+    <!-- 插入设备 -->
+    <insert id="insert" parameterType="com.group8.elderlycompanions.entity.Device">
+        INSERT INTO tb_device (device_no, device_name, user_name, create_time, update_time, state)
+        VALUES (#{deviceNo}, #{deviceName}, #{userName}, #{createTime}, #{updateTime}, #{state})
+    </insert>
+    
+    <!-- 根据ID查询设备 -->
+    <select id="selectById" parameterType="java.lang.Integer" resultType="com.group8.elderlycompanions.entity.Device">
+        SELECT id, device_no as deviceNo, device_name as deviceName, user_name as userName, create_time as createTime, update_time as updateTime, state
+        FROM tb_device
+        WHERE id = #{id}
+    </select>
+    
+    <!-- 根据ID更新设备 -->
+    <update id="updateById" parameterType="com.group8.elderlycompanions.entity.Device">
+        UPDATE tb_device
+        SET device_no = #{deviceNo}, device_name = #{deviceName}, user_name = #{userName}, update_time = #{updateTime}, state = #{state}
+        WHERE id = #{id}
+    </update>
+    
+    <!-- 根据ID删除设备 -->
+    <delete id="deleteById" parameterType="java.lang.Integer">
+        DELETE FROM tb_device
+        WHERE id = #{id}
+    </delete>
+    
+    <!-- 查询所有设备 -->
+    <select id="selectAll" resultType="com.group8.elderlycompanions.entity.Device">
+        SELECT id, device_no as deviceNo, device_name as deviceName, user_name as userName, create_time as createTime, update_time as updateTime, state
+        FROM tb_device
+    </select>
+    
+    <!-- 根据用户名称查询设备 -->
+    <select id="selectByUserName" parameterType="java.lang.String" resultType="com.group8.elderlycompanions.entity.Device">
+        SELECT id, device_no as deviceNo, device_name as deviceName, user_name as userName, create_time as createTime, update_time as updateTime, state
+        FROM tb_device
+        WHERE user_name = #{userName}
+    </select>
+</mapper>
